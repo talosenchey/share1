@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ទិន្នន័យចុងឆ្នាំថ្នាក់ទី៦ - សាលាកបត្រឯកត្តជន</title>
+    <!-- Tailwind CSS for UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS for reading/writing Excel files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Khmer+OS+Muol+Light&family=Khmer+OS+Siemreap&display=swap');
+
+        :root {
+            --font-muol: 'Khmer OS Muol Light', serif;
+            --font-siemreap: 'Khmer OS Siemreap', sans-serif;
+            --primary: #4f46e5;
+            --surface: #ffffff;
+            --bg-color: #f8fafc;
+        }
+
+        body {
+            font-family: var(--font-siemreap);
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-muol { font-family: var(--font-muol); }
+        .font-siemreap { font-family: var(--font-siemreap); }
+
+        /* A4 Landscape Page Setup with 0.5in margins */
+        .a4-landscape {
+            width: 29.7cm;
+            height: 21cm;
+            padding: 0.5in; 
+            margin: 1.5rem auto;
+            background: var(--surface);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-radius: 8px;
+            display: flex;
+            gap: 1.2cm;
+            box-sizing: border-box;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* Each half of the A4 page */
+        .half-page {
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            font-size: 11.5px;
+            line-height: 1.6;
+        }
+
+        .page-divider {
+            position: absolute;
+            top: 0.5in;
+            bottom: 0.5in;
+            left: 50%;
+            border-left: 1px dashed #cbd5e1;
+            transform: translateX(-50%);
+        }
+
+        /* Modern Dashboard Toolbar Glassmorphism effect */
+        .toolbar-glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Form specific styles */
+        .top-container {
+             display: flex;
+             justify-content: space-between;
+             align-items: flex-start;
+        }
+        
+        .school-info-block {
+             text-align: left;
+             flex-grow: 1;
+             padding-right: 10px;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 5px;
+            margin-top: -30px; 
+        }
+        
+        .nation-title {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .motto {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .photo-box {
+            width: 3cm;
+            height: 4cm;
+            border: 1.5px solid #475569;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            color: #475569;
+            cursor: pointer;
+            overflow: hidden;
+            background-color: #f8fafc;
+            flex-shrink: 0;
+            margin-top: 5px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        .photo-box:hover { background-color: #f1f5f9; border-color: #4f46e5; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .main-title {
+            font-size: 15px;
+            text-align: center;
+            margin: -20px 0 10px 0; 
+            clear: both;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 3px;
+            align-items: flex-end;
+        }
+
+        .info-label { white-space: nowrap; margin-right: 5px; }
+
+        .info-value {
+            flex-grow: 1;
+            border-bottom: 1px dashed #475569; 
+            padding-left: 5px;
+            color: #0f172a;
+            font-weight: normal;
+            text-align: center;
+            min-height: 16px;
+        }
+        
+        .info-value-inline {
+             border-bottom: 1px dashed #475569;
+             display: inline-block;
+             text-align: center;
+             min-height: 16px;
+        }
+
+        .footer-section {
+            margin-top: 15px;
+            margin-bottom: auto; 
+            display: flex;
+            justify-content: flex-end; 
+            padding-top: 5px;
+        }
+
+        @media print {
+            body { background: white !important; -webkit-print-color-adjust: exact; margin: 0; }
+            .no-print { display: none !important; }
+            
+            #mainContainer { 
+                overflow: visible !important; 
+                height: auto !important; 
+                padding: 0 !important; 
+                display: block !important; 
+                background: white !important;
+            }
+            
+            #pagesContainer { display: block !important; }
+
+            .print-all-pages {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0.5in !important;
+                page-break-after: always;
+                page-break-inside: avoid;
+                height: 21cm !important;
+                width: 29.7cm !important;
+                display: flex !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+            .page-divider { display: none !important; }
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+        }
+        
+        .modal { display: none; position: fixed; z-index: 50; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); }
+        .modal-content { background-color: #ffffff; margin: 4% auto; padding: 24px; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); width: 90%; border: 1px solid #e2e8f0; }
+        
+        .animate-fade-in { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        @media screen {
+            [contenteditable="true"] { cursor: text; padding: 0 4px; border-radius: 4px; transition: all 0.2s; background: rgba(79, 70, 229, 0.05); }
+            [contenteditable="true"]:hover { background-color: rgba(79, 70, 229, 0.1); }
+            [contenteditable="true"]:focus { outline: 1px dashed #4f46e5; background-color: #eef2ff; min-width: 50px; }
+        }
+        
+        .score-input { transition: all 0.2s; }
+        .score-input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); }
+    </style>
+</head>
+<body class="flex flex-col h-screen text-slate-800">
+    <!-- Cloud URL Configuration Bar -->
+    <div class="no-print bg-slate-900 px-6 py-2.5 flex flex-col sm:flex-row justify-between items-center gap-3 z-50 relative font-siemreap">
+        <div class="flex items-center gap-2 text-white text-xs font-semibold">
+            <span class="text-lg">🔗</span>
+            <span>តំណភ្ជាប់ប្រព័ន្ធ (Google App Script URL):</span>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-1/2 max-w-3xl">
+            <input type="text" id="appScriptUrlInput" placeholder="បិទភ្ជាប់ URL ទីនេះ (https://script.google.com/macros/s/.../exec)" class="w-full text-xs text-slate-800 px-3 py-1.5 rounded-lg outline-none border-2 border-transparent focus:border-indigo-400 bg-slate-100 transition-all">
+            <button id="btnSaveUrl" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-1.5 rounded-lg transition-colors whitespace-nowrap shadow-sm active:scale-95">រក្សាទុក URL</button>
+        </div>
+    </div>
+
+    <!-- Modern App Header Toolbar -->
+    <div class="no-print toolbar-glass px-6 py-4 sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto flex flex-col xl:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-gradient-to-tr from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl flex items-center justify-center text-white font-bold shadow-xl shadow-indigo-600/30 text-xl font-muol">ក</div>
+                <div>
+                    <h1 class="text-base font-bold font-muol text-slate-900 tracking-wide">ទិន្នន័យចុងឆ្នាំថ្នាក់ទី៦</h1>
+                    <p class="text-xs text-slate-500 font-medium">ប្រព័ន្ធគ្រប់គ្រងព័ត៌មានសិស្សថ្នាក់ទី៦</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-3 justify-center items-center">
+                
+                <!-- Group 1: Configuration & Forms -->
+                <div class="flex gap-2 p-1.5 bg-slate-100/80 rounded-2xl border border-slate-200/80 shadow-inner">
+                    <button id="btnSettings" class="flex items-center gap-1.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3.5 rounded-xl shadow-sm border border-slate-200/80 text-xs transition-all active:scale-95">
+                        <span>🏫</span> ព័ត៌មានសាលា
+                    </button>
+                    <button id="btnSecondarySchool" class="flex items-center gap-1.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3.5 rounded-xl shadow-sm border border-slate-200/80 text-xs transition-all active:scale-95">
+                        <span>🏢</span> អនុវិទ្យាល័យ
+                    </button>
+                    <button id="btnSetDate" class="flex items-center gap-1.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3.5 rounded-xl shadow-sm border border-slate-200/80 text-xs transition-all active:scale-95">
+                        <span>📅</span> កាលបរិច្ឆេទ
+                    </button>
+                </div>
+
+                <!-- Group 2: Data & Settings Checkboxes -->
+                <div class="flex flex-col gap-1.5 bg-white px-3.5 py-2 rounded-2xl shadow-sm border border-slate-200/80 text-[11px] font-medium text-slate-600">
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-indigo-600 transition-colors">
+                        <input type="checkbox" id="chkUseKhmerName" class="w-3.5 h-3.5 text-indigo-600 rounded accent-indigo-600"> <span>ប្រើឈ្មោះខ្មែរជាឡាតាំង</span>
+                    </label>
+                    <div class="flex gap-3">
+                        <label class="flex items-center gap-1.5 cursor-pointer hover:text-indigo-600 transition-colors">
+                            <input type="checkbox" id="chkUseExcelPob" class="w-3.5 h-3.5 text-indigo-600 rounded accent-indigo-600" checked> <span>ទីកន្លែងកំណើត (Excel)</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer hover:text-indigo-600 transition-colors">
+                            <input type="checkbox" id="chkUseExcelAddress" class="w-3.5 h-3.5 text-indigo-600 rounded accent-indigo-600" checked> <span>ទីលំនៅ (Excel)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Group 3: Core Actions & Direct Edit -->
+                <div class="flex flex-col gap-2">
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-indigo-600 transition-colors text-[11px] font-medium text-slate-600 bg-white px-3.5 py-1 rounded-2xl shadow-sm border border-slate-200/80">
+                        <input type="checkbox" id="chkAllowDirectEdit" class="w-3.5 h-3.5 text-indigo-600 rounded accent-indigo-600"> <span class="font-bold text-indigo-700">✏️ កែទិន្នន័យលើសន្លឹកផ្ទាល់</span>
+                    </label>
+                    <div class="flex flex-wrap gap-2">
+                        <!-- Cloud Buttons -->
+                        <button id="btnSaveCloud" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 rounded-2xl shadow-md shadow-blue-600/20 text-xs transition-all hover:shadow-lg active:scale-95">
+                            <span id="saveCloudIcon">☁️</span> រក្សាទុក
+                        </button>
+                        <button id="btnLoadCloud" class="flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-3 rounded-2xl shadow-md shadow-sky-500/20 text-xs transition-all hover:shadow-lg active:scale-95">
+                            <span id="loadCloudIcon">⬇️</span> ទាញយកពីCloud
+                        </button>
+                        
+                        <button id="btnClearPhotos" class="flex items-center gap-1.5 bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-3 rounded-2xl shadow-md shadow-red-500/20 text-xs transition-all hover:shadow-lg active:scale-95">
+                            <span>🗑️</span> លុបរូបថត
+                        </button>
+
+                        <label class="flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold py-2 px-4 rounded-2xl shadow-md shadow-emerald-600/20 cursor-pointer text-xs transition-all hover:shadow-lg active:scale-95">
+                            <span>📁</span> ទាញទិន្នន័យ (Excel)
+                            <input type="file" id="excelInput" accept=".xlsx, .xls" class="hidden">
+                        </label>
+                        
+                        <button id="btnStudentList" class="flex items-center gap-1.5 bg-slate-900 hover:bg-indigo-900 text-white font-semibold py-2 px-4 rounded-2xl shadow-md shadow-slate-900/20 text-xs transition-all hover:shadow-lg active:scale-95">
+                            <span>📋</span> បញ្ជី & ពិន្ទុ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="w-px h-8 bg-slate-200 hidden xl:block"></div>
+
+                <!-- Group 4: Export Actions -->
+                <div class="flex gap-2">
+                    <button id="btnWord" disabled class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-2xl shadow-md shadow-indigo-600/20 disabled:opacity-50 disabled:cursor-not-allowed text-xs transition-all hover:shadow-lg active:scale-95">
+                        <span>📄</span> Export Word
+                    </button>
+
+                    <button id="btnPrint" disabled class="flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white font-semibold py-2.5 px-4 rounded-2xl shadow-md shadow-violet-600/20 disabled:opacity-50 disabled:cursor-not-allowed text-xs transition-all hover:shadow-lg active:scale-95">
+                        <span>🖨️</span> បោះពុម្ព
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+
+        <div id="paginationControls" class="max-w-4xl mx-auto mt-3 flex justify-center items-center gap-4 hidden">
+            <button id="btnPrev" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-1.5 rounded-full shadow-sm disabled:opacity-50 text-xs font-semibold transition-all">&laquo; ត្រឡប់ក្រោយ</button>
+            <span id="pageIndicator" class="font-bold text-indigo-900 bg-indigo-50 px-4 py-1 border border-indigo-200 rounded-full text-xs shadow-sm">ទំព័រ 0 / 0</span>
+            <button id="btnNext" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-1.5 rounded-full shadow-sm disabled:opacity-50 text-xs font-semibold transition-all">បន្ទាប់ &raquo;</button>
+        </div>
+    </div>
+    
+    <div class="flex-grow overflow-auto p-4 md:p-8" id="mainContainer">
+        <div id="emptyState" class="text-center mt-32 no-print">
+            <div class="inline-block p-6 bg-white rounded-3xl shadow-2xl border border-slate-200/80 mb-4 text-5xl text-indigo-600">📁</div>
+            <h3 class="mt-2 text-2xl font-bold text-slate-800 font-muol">សាលាកបត្រឯកត្តជន</h3>
+            <p class="mt-3 text-sm text-slate-500 max-w-md mx-auto">សូមចុចប៊ូតុង <span class="font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">📁 ទាញទិន្នន័យ</span> ដើម្បីបញ្ចូលឯកសារ Excel ឬទាញយកពី Cloud។</p>
+        </div>
+        <div id="pagesContainer" class="flex flex-col items-center"></div>
+    </div>
+
+    <!-- Footer Copyright -->
+    <div class="no-print bg-slate-900 py-3 text-center border-t border-slate-800 z-40 relative mt-auto">
+        <p class="text-slate-300 text-xs font-siemreap">
+            &copy; 2026 បង្កើតដោយ <span class="font-bold text-indigo-400 font-muol text-[11px] ml-1">លោកគ្រូ ទូច សារ៉ុម</span> <span class="text-slate-400 ml-1">| ICT កម្រងតាលោ</span>
+        </p>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal font-siemreap">
+        <div class="modal-content animate-fade-in" style="max-width: 450px;">
+            <h2 class="text-lg font-bold font-muol mb-4 text-slate-900 border-b pb-3">🏫 កំណត់ព័ត៌មានសាលា</h2>
+            <div class="space-y-4 text-sm">
+                <div><label class="font-medium text-slate-700">កម្រង <span class="text-red-500">*</span></label><input type="text" id="settingCluster" class="mt-1.5 block w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow bg-slate-50" placeholder="ឧ. តាលោ"></div>
+                <div><label class="font-medium text-slate-700">ឆ្នាំសិក្សា</label><input type="text" id="settingYear" value="២០២៤-២០២៥" class="mt-1.5 block w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow bg-slate-50"></div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="document.getElementById('settingsModal').style.display='none'" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">បិទ</button>
+                <button id="btnSaveSettings" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-md transition-colors">រក្សាទុក</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Secondary School Modal -->
+    <div id="secondarySchoolModal" class="modal font-siemreap">
+        <div class="modal-content animate-fade-in" style="max-width: 450px;">
+            <h2 class="text-lg font-bold font-muol mb-4 text-slate-900 border-b pb-3">🏢 កំណត់ឈ្មោះអនុវិទ្យាល័យ</h2>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <label class="font-medium text-slate-700">ឈ្មោះអនុវិទ្យាល័យសម្រាប់បន្តការសិក្សា</label>
+                    <input type="text" id="settingSecondary" class="mt-1.5 block w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow bg-slate-50" placeholder="ឧ. អនុវិទ្យាល័យ...">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="document.getElementById('secondarySchoolModal').style.display='none'" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">បិទ</button>
+                <button id="btnSaveSecondary" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-md transition-colors">រក្សាទុក</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Modal -->
+    <div id="dateModal" class="modal font-siemreap">
+        <div class="modal-content animate-fade-in" style="max-width: 550px;">
+            <h2 class="text-lg font-bold font-muol mb-4 text-slate-900 border-b pb-3">📅 កំណត់កាលបរិច្ឆេទ</h2>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <label class="block font-medium text-slate-700">ជ្រើសរើសថ្ងៃខែ (អន្តរជាតិ)</label>
+                    <input type="date" id="pickerDate" class="mt-1.5 block w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow bg-slate-50">
+                </div>
+                <div class="p-4 bg-indigo-50/50 border border-indigo-100 rounded-xl space-y-3">
+                    <div>
+                        <label class="block font-bold text-indigo-900 text-xs">កាលបរិច្ឆេទចន្ទគតិ</label>
+                        <input type="text" id="inputLunar" value="ថ្ងៃ................. ខែ.............. ឆ្នាំ........... ស័ក ព.ស.២៥៦..." class="mt-1 block w-full border border-indigo-200 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none text-xs bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-indigo-900 text-xs">កាលបរិច្ឆេទសុរិយគតិ</label>
+                        <input type="text" id="inputSolar" value="..............ថ្ងៃទី........ ខែ........... ឆ្នាំ២០២..." class="mt-1 block w-full border border-indigo-200 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none text-xs bg-white">
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="document.getElementById('dateModal').style.display='none'" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">បិទ</button>
+                <button id="btnSaveDate" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-md transition-colors">រក្សាទុក</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Student List & Score Modal -->
+    <div id="studentListModal" class="modal font-siemreap">
+        <div class="modal-content animate-fade-in" style="max-width: 1050px; width: 95%;">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h2 class="text-lg font-bold font-muol text-slate-900">📋 បញ្ជីសិស្ស រូបថត និង ពិន្ទុ</h2>
+                <button onclick="closeStudentList()" class="text-slate-400 hover:text-red-500 font-bold text-3xl transition-colors leading-none">&times;</button>
+            </div>
+            
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-inner">
+                <div class="flex flex-wrap gap-2 items-center">
+                    <button id="btnDownloadScoreTemplate" class="flex items-center gap-1.5 bg-white text-emerald-700 border border-emerald-600 hover:bg-emerald-50 px-3.5 py-2 rounded-xl text-xs shadow-sm font-semibold transition-colors">
+                        <span>📥</span> ទាញយកគំរូពិន្ទុ
+                    </button>
+                    <label class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs shadow-sm font-semibold cursor-pointer transition-colors">
+                        <span>📤</span> Import ពិន្ទុត្រឡប់
+                        <input type="file" id="scoreExcelInput" accept=".xlsx, .xls" class="hidden">
+                    </label>
+                    <button id="btnPromotionList" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs shadow-sm font-semibold transition-colors active:scale-95">
+                        <span>📊</span> បញ្ជីរាយនាមសិស្សថ្នាក់ទី៦ ឡើងថ្នាក់ទី៧
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <!-- Grade Language Toggle Button -->
+                    <div class="flex items-center bg-white border border-slate-300 rounded-xl p-1 shadow-sm">
+                        <span class="text-xs text-slate-500 font-semibold px-2">កំណត់និទ្ទេស:</span>
+                        <button id="btnGradeKh" onclick="setGradeLanguage('kh')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm">ខ្មែរ</button>
+                        <button id="btnGradeEn" onclick="setGradeLanguage('en')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">ឡាតាំង</button>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-sm">
+                        <input type="checkbox" id="chkManualScore" class="w-4 h-4 text-indigo-600 rounded accent-indigo-600 cursor-pointer">
+                        <label for="chkManualScore" class="text-xs font-bold text-slate-700 cursor-pointer">វាយបញ្ចូលពិន្ទុដោយដៃ</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[60vh] border border-slate-200 rounded-xl shadow-inner bg-white">
+                <table class="min-w-full bg-white text-xs text-slate-800 relative">
+                    <thead class="bg-slate-100 text-slate-600 sticky top-0 z-10 shadow-sm">
+                        <tr>
+                            <th class="py-3 px-3 border-b border-r text-center w-12">ល.រ</th>
+                            <th class="py-3 px-3 border-b border-r text-left">ឈ្មោះសិស្ស</th>
+                            <th class="py-3 px-3 border-b border-r text-center w-16">ភេទ</th>
+                            <th class="py-3 px-3 border-b border-r text-center w-28">មធ្យមភាគ</th>
+                            <th class="py-3 px-3 border-b border-r text-center w-28">និទ្ទេស</th>
+                            <th class="py-3 px-3 border-b text-center w-36">រូបថត (4x6)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentListTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for main view photo click -->
+    <input type="file" id="photoInputMain" accept="image/*" capture="environment" class="hidden">
+    
+    <!-- Promotion List Modal -->
+    <div id="promotionListModal" class="modal font-siemreap" style="z-index: 60;">
+        <div class="modal-content animate-fade-in" style="max-width: 1200px; width: 98%;">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h2 class="text-lg font-bold font-muol text-indigo-900">📊 បញ្ជីរាយនាមសិស្សថ្នាក់ទី៦ ឡើងថ្នាក់ទី៧</h2>
+                <div class="flex gap-2 items-center">
+                    <label class="flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 shadow-sm cursor-pointer hover:bg-indigo-100 transition-colors mr-2">
+                        <input type="checkbox" id="chkManualAttId" class="w-4 h-4 accent-indigo-600"> ✏️ កែអត្តលេខ
+                    </label>
+                    <button id="btnExcelPromotion" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow transition-colors">📥 ទាញExcel</button>
+                    <button id="btnPrintPromotion" class="flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow transition-colors">🖨️ បោះពុម្ពបញ្ជី</button>
+                    <button onclick="document.getElementById('promotionListModal').style.display='none'" class="text-slate-400 hover:text-red-500 font-bold text-3xl transition-colors leading-none ml-3">&times;</button>
+                </div>
+            </div>
+            
+            <div id="promotionPrintArea" class="bg-white p-6 rounded-xl border border-slate-200 max-h-[70vh] overflow-y-auto text-xs">
+                
+                <div class="text-center mb-2">
+                    <div class="font-muol text-sm">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="font-muol text-xs">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                </div>
+
+                <div class="space-y-1 text-left text-slate-800" style="margin-top: 15px;">
+                    <div><span id="promoProv" class="font-muol font-normal inline-block min-w-[120px]">................</span></div>
+                    <div><span id="promoDistrict" class="font-muol font-normal inline-block min-w-[120px]">................</span></div>
+                    <div class="font-muol font-normal">សាលាបឋមសិក្សា <span id="promoSchool" class="inline-block min-w-[150px]">................</span></div>
+                </div>
+
+                <div class="text-center my-3" style="margin-top: 25px;">
+                    <div class="font-muol text-base text-indigo-900">បញ្ជីរាយនាមសិស្សថ្នាក់ទី៦ ឡើងថ្នាក់ទី៧</div>
+                    <div class="text-xs mt-1 text-slate-700">អនុវិទ្យាល័យ <span id="promoSecondaryLabel" class="font-bold border-b border-dotted border-slate-400 inline-block min-w-[150px]">................</span> ឆ្នាំសិក្សា <span id="promoYear" class="font-bold">២០២៤-២០២៥</span></div>
+                </div>
+
+                <table class="min-w-full border-collapse border border-slate-600 text-xs text-slate-800 mt-3">
+                    <thead>
+                        <tr class="bg-slate-100 text-center font-muol">
+                            <th class="border border-slate-600 px-1 py-2 w-10" rowspan="2">ល.រ</th>
+                            <th class="border border-slate-600 px-1 py-2 w-12" rowspan="2">អត្តលេខ</th>
+                            <th class="border border-slate-600 px-2 py-2 text-left" rowspan="2">គោត្តនាម នាម</th>
+                            <th class="border border-slate-600 px-1 py-2 w-12" rowspan="2">ភេទ</th>
+                            <th class="border border-slate-600 px-1 py-2 w-24" rowspan="2">ថ្ងៃ ខែ ឆ្នាំ កំណើត</th>
+                            <th class="border border-slate-600 px-2 py-2 text-left" rowspan="2">ទីកន្លែងកំណើត</th>
+                            <th class="border border-slate-600 px-1 py-2" colspan="2">លទ្ធផលសិក្សាប្រចាំឆ្នាំ</th>
+                            <th class="border border-slate-600 px-2 py-2 w-32" rowspan="2">អគតដ្ឋាន</th>
+                            <th class="border border-slate-600 px-2 py-2 w-20" rowspan="2">ផ្សេងៗ</th>
+                        </tr>
+                        <tr class="bg-slate-100 text-center font-muol">
+                            <th class="border border-slate-600 px-1 py-1.5 w-16">មធ្យមភាគ</th>
+                            <th class="border border-slate-600 px-1 py-1.5 w-16">ចំណាត់ថ្នាក់</th>
+                        </tr>
+                    </thead>
+                    <tbody id="promotionTableBody"></tbody>
+                </table>
+
+                <div class="mt-3 text-[13px] text-left text-slate-800 font-bold" id="promoSummaryCount">
+                    បានបញ្ចប់បញ្ជីត្រឹមចំនួនសិស្ស ០ នាក់ ស្រី ០ នាក់
+                </div>
+                
+                <table class="signature-table text-slate-800 border-none" style="width: 100%; margin-top: 5px; border: none !important; font-size: 13px;">
+                    <tr style="border: none !important;">
+                        <td style="width: 33.33%; text-align: center; vertical-align: bottom; border: none !important;"></td>
+                        <td style="width: 33.33%; text-align: center; vertical-align: bottom; border: none !important;"></td>
+                        <td style="width: 33.33%; text-align: center; vertical-align: bottom; border: none !important;">
+                            <div id="promoFooterLunar" style="white-space: nowrap; margin-bottom: 2px;">ថ្ងៃ ........................... ខែ .................... ឆ្នាំ ម្សាញ់ សប្តស័ក ព.ស ២៥៦៩</div>
+                            <div id="promoFooterSolar" style="white-space: nowrap;">................................, ថ្ងៃទី ........ ខែ ............. ឆ្នាំ២០២៥</div>
+                        </td>
+                    </tr>
+                    <tr style="border: none !important;">
+                        <td style="text-align: center; vertical-align: top; padding-top: 15px; border: none !important;">
+                            <div class="font-muol font-bold">បានឃើញ និងឯកភាព</div>
+                            <div class="font-muol font-bold mt-1">ប្រធានកម្រង</div>
+                            <div style="height: 50px;"></div>
+                        </td>
+                        <td style="text-align: center; vertical-align: top; padding-top: 15px; border: none !important;">
+                            <div class="font-muol font-bold">បានឃើញ និងឯកភាព</div>
+                            <div class="font-muol font-bold mt-1">នាយកសាលា</div>
+                            <div style="height: 50px;"></div>
+                        </td>
+                        <td style="text-align: center; vertical-align: top; padding-top: 10px; border: none !important;">
+                            <div class="font-muol font-bold mt-1">គ្រូប្រចាំថ្នាក់</div>
+                            <div style="height: 50px;"></div>
+                        </td>
+                    </tr>
+                    <tr style="border: none !important;">
+                        <td colspan="3" style="text-align: center; vertical-align: top; padding-top: 20px; border: none !important;">
+                            <div class="font-muol font-bold">បានឃើញ និងឯកភាព</div>
+                            <div class="font-muol font-bold mt-1">ប្រធានការិយាល័យ</div>
+                            <div style="height: 50px;"></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmDeleteModal" class="modal font-siemreap" style="z-index: 150;">
+        <div class="modal-content animate-fade-in" style="max-width: 400px; text-align: center;">
+            <div class="text-4xl mb-3">⚠️</div>
+            <h2 class="text-lg font-bold font-muol mb-2 text-slate-900">បញ្ជាក់ការលុបរូបថត</h2>
+            <p class="text-sm text-slate-600 mb-6">តើអ្នកពិតជាចង់លុបរូបថតសិស្សទាំងអស់មែនទេ? សកម្មភាពនេះនឹងលុបរូបថតនៅលើ Google Sheet ផងដែរ (ប្រសិនបើបានភ្ជាប់)។</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="document.getElementById('confirmDeleteModal').style.display='none'" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2 rounded-xl text-xs font-semibold transition-colors">បោះបង់</button>
+                <button id="btnConfirmDeletePhotos" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-md transition-colors">យល់ព្រមលុប</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // Dynamic Google Script Web App URL from localStorage
+        let GOOGLE_SCRIPT_URL = localStorage.getItem('savedAppScriptUrl') || '';
+
+        // Toast Notification System
+        window.alert = function(message, type = 'info') {
+            const toast = document.createElement('div');
+            let colorClass = 'bg-slate-800';
+            let icon = 'ℹ️';
+            
+            if (type === 'success') { colorClass = 'bg-emerald-600'; icon = '✅'; }
+            else if (type === 'error') { colorClass = 'bg-red-600'; icon = '❌'; }
+            
+            toast.className = `${colorClass} text-white px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3 animate-fade-in transition-all duration-300 font-siemreap text-sm pointer-events-auto border border-white/10`;
+            toast.innerHTML = `<span class="text-lg">${icon}</span> <span>${message}</span>`;
+            
+            const container = document.getElementById('toastContainer');
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        };
+
+        // Initialize URL Input on page load
+        if (GOOGLE_SCRIPT_URL) {
+            document.getElementById('appScriptUrlInput').value = GOOGLE_SCRIPT_URL;
+        }
+
+        // Save URL Action
+        document.getElementById('btnSaveUrl').onclick = () => {
+            const url = document.getElementById('appScriptUrlInput').value.trim();
+            if (url === "") {
+                alert("សូមបញ្ចូល Google Apps Script URL ជាមុនសិន!", "error");
+                return;
+            }
+            if (!url.startsWith("https://script.google.com/")) {
+                alert("URL មិនត្រឹមត្រូវទេ! ត្រូវចាប់ផ្តើមដោយ https://script.google.com/", "error");
+                return;
+            }
+            GOOGLE_SCRIPT_URL = url;
+            localStorage.setItem('savedAppScriptUrl', GOOGLE_SCRIPT_URL);
+            alert("បានរក្សាទុកតំណភ្ជាប់ URL ដោយជោគជ័យ! លោកអ្នកអាចទាញយក ឬរក្សាទុកទិន្នន័យបានឥឡូវនេះ។", "success");
+        };
+
+        // Core State Variables
+        let studentsData = [];
+        let currentPage = 0; 
+        let schoolSettings = { district: '', cluster: '', school: '', year: '២០២៤-២០២៥', province: '', secondary: '' };
+        let useKhmerForLatin = false;
+        let useExcelPob = true;
+        let useExcelAddress = true;
+        let allowDirectEdit = false; 
+        let allowManualScore = false;
+        let gradeLanguage = 'kh'; 
+        let studentPhotos = new Map();
+        let currentTargetPhotoBox = null; 
+
+        let customLunarDate = "ថ្ងៃ................. ខែ.............. ឆ្នាំ........... ស័ក ព.ស.២៥៦...";
+        let customSolarDate = "..............ថ្ងៃទី........ ខែ........... ឆ្នាំ២០២...";
+
+        // Helper function to format Date strings from Cloud to standard readable format
+        function parseCloudDate(dateString) {
+            if (!dateString || typeof dateString !== 'string') return dateString;
+            
+            // Check if it looks like an ISO date string (e.g. 2016-05-02T17:00:00.000Z)
+            if (dateString.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)) {
+                // Parse it and adjust for timezone offset to get the intended date
+                let d = new Date(dateString);
+                // Add the offset back to avoid date shifting backwards
+                d.setMinutes(d.getMinutes() + d.getTimezoneOffset());
+                
+                let day = ("0" + d.getDate()).slice(-2);
+                let month = ("0" + (d.getMonth() + 1)).slice(-2);
+                let year = d.getFullYear();
+                
+                // Return in DD/MM/YYYY format which is common in Cambodia (adjust if needed to match original Excel)
+                return `${day}/${month}/${year}`;
+            }
+            return dateString;
+        }
+
+        // Image Compression function
+        function compressImage(base64Str, callback) {
+            const img = new Image();
+            img.src = base64Str;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const maxWidth = 150; 
+                const height = (img.height / img.width) * maxWidth;
+                canvas.width = maxWidth;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, maxWidth, height);
+                // Compress to JPEG with 70% quality
+                const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                callback(compressedBase64);
+            };
+        }
+
+        // Save to Google Sheet
+        document.getElementById('btnSaveCloud').onclick = async () => {
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'YOUR_WEB_APP_URL_HERE') {
+                alert('សូមដាក់បញ្ចូល Google Apps Script URL នៅផ្នែកខាងលើ រួចចុច "រក្សាទុក URL" ជាមុនសិន!', 'error');
+                return;
+            }
+            if (studentsData.length === 0) {
+                alert('មិនមានទិន្នន័យសិស្សសម្រាប់រក្សាទុកទេ!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveCloud');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = `<span class="animate-spin inline-block">⏳</span> កំពុងរក្សាទុក...`;
+            btn.disabled = true;
+
+            try {
+                // Attach compressed photos to the payload
+                const dataToSave = studentsData.map(student => {
+                    let photoData = studentPhotos.get(student.id);
+                    return {
+                        ...student,
+                        photoBase64: photoData && photoData.photo4x6 ? photoData.photo4x6 : ""
+                    };
+                });
+
+                // Attach dates to settings before saving
+                schoolSettings.lunarDate = customLunarDate;
+                schoolSettings.solarDate = customSolarDate;
+
+                const payload = {
+                    schoolSettings: schoolSettings,
+                    studentsData: dataToSave
+                };
+
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    alert('ទិន្នន័យ ការកំណត់ និងរូបថតត្រូវបានរក្សាទុកជោគជ័យ!', 'success');
+                } else {
+                    alert('មានបញ្ហាក្នុងការរក្សាទុក៖ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('បរាជ័យក្នុងការតភ្ជាប់ទៅកាន់ Google Sheet!', 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        // Load from Google Sheet
+        document.getElementById('btnLoadCloud').onclick = async () => {
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'YOUR_WEB_APP_URL_HERE') {
+                alert('សូមដាក់បញ្ចូល Google Apps Script URL នៅផ្នែកខាងលើ រួចចុច "រក្សាទុក URL" ជាមុនសិន!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnLoadCloud');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = `<span class="animate-spin inline-block">⏳</span> កំពុងទាញយក...`;
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL);
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const data = result.data;
+                    
+                    // Update Settings and Dates
+                    if (data.schoolSettings && Object.keys(data.schoolSettings).length > 0) {
+                        schoolSettings = { ...schoolSettings, ...data.schoolSettings };
+                        document.getElementById('settingCluster').value = schoolSettings.cluster || '';
+                        document.getElementById('settingYear').value = schoolSettings.year || '២០២៤-២០២៥';
+                        document.getElementById('settingSecondary').value = schoolSettings.secondary || '';
+                        
+                        if (schoolSettings.lunarDate) customLunarDate = schoolSettings.lunarDate;
+                        if (schoolSettings.solarDate) customSolarDate = schoolSettings.solarDate;
+                        
+                        document.getElementById('inputLunar').value = customLunarDate;
+                        document.getElementById('inputSolar').value = customSolarDate;
+                    }
+                        if (data.studentsData && data.studentsData.length > 0) {
+                        studentsData = data.studentsData;
+                        studentPhotos.clear(); 
+
+                        // Extract photos from data back into the Map and format DOB
+                        studentsData.forEach(student => {
+                            if (student.photoBase64) {
+                                studentPhotos.set(student.id, { photo4x6: student.photoBase64 });
+                            }
+                            // Apply the date fix here
+                            student.dob = parseCloudDate(student.dob);
+                        });
+                        
+                        emptyState.style.display = 'none';
+                        paginationControls.classList.remove('hidden');
+                        document.getElementById('btnPrint').disabled = false;
+                        document.getElementById('btnWord').disabled = false;
+                        
+                        currentPage = 0;
+                        renderCurrentPage();
+                        if(document.getElementById('studentListModal').style.display === 'block'){
+                            renderStudentListTable();
+                        }
+                        
+                        alert(`ទាញយកទិន្នន័យសិស្សបានចំនួន ${studentsData.length} នាក់ ដោយជោគជ័យ!`, 'success');
+                    } else {
+                        alert('មិនមានទិន្នន័យសិស្សក្នុង Google Sheet ទេ!', 'info');
+                    }
+                } else {
+                    alert('មានបញ្ហាក្នុងការទាញយក៖ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('បរាជ័យក្នុងការតភ្ជាប់ទៅកាន់ Google Sheet!', 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        window.updateStudentData = function(id, field, value) {
+            let s = studentsData.find(x => x.id === id);
+            if(s) s[field] = value.trim();
+        };
+
+        const excelInput = document.getElementById('excelInput');
+        const pagesContainer = document.getElementById('pagesContainer');
+        const emptyState = document.getElementById('emptyState');
+        const paginationControls = document.getElementById('paginationControls');
+        const pageIndicator = document.getElementById('pageIndicator');
+        
+        document.getElementById('btnSettings').onclick = () => document.getElementById('settingsModal').style.display = 'block';
+        document.getElementById('btnSaveSettings').onclick = () => {
+            schoolSettings.cluster = document.getElementById('settingCluster').value;
+            schoolSettings.year = document.getElementById('settingYear').value;
+            document.getElementById('settingsModal').style.display = 'none';
+            renderCurrentPage();
+        };
+
+        document.getElementById('btnSecondarySchool').onclick = () => {
+            document.getElementById('settingSecondary').value = schoolSettings.secondary || '';
+            document.getElementById('secondarySchoolModal').style.display = 'block';
+        };
+        document.getElementById('btnSaveSecondary').onclick = () => {
+            schoolSettings.secondary = document.getElementById('settingSecondary').value;
+            document.getElementById('secondarySchoolModal').style.display = 'none';
+        };
+
+        document.getElementById('btnSetDate').onclick = () => document.getElementById('dateModal').style.display = 'block';
+        
+        document.getElementById('pickerDate').addEventListener('change', (e) => {
+            if (!e.target.value) return;
+            const d = new Date(e.target.value);
+            const khMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+            const khDays = ['អាទិត្យ', 'ចន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
+            const lunarMonths = ['មិគសិរ', 'បុស្ស', 'មាឃ', 'ផល្គុន', 'ចេត្រ', 'ពិសាខ', 'ជេស្ឋ', 'បឋមាសាឍ', 'ទុតិយាសាឍ', 'ស្រាពណ៍', 'ភទ្របទ', 'អស្សុជ', 'កត្តិក'];
+            
+            const num = n => String(n).split('').map(x => '០១២៣៤៥៦៧៨៩'[x] || x).join('');
+            
+            let y = d.getFullYear();
+            if (d.getMonth() < 3 || (d.getMonth() === 3 && d.getDate() < 14)) y -= 1;
+            
+            const animal = ['ជូត', 'ឆ្លូវ', 'ខាល', 'ថោះ', 'រោង', 'ម្សាញ់', 'មមី', 'មមែ','វក', 'រកា', 'ចរ', 'កុរ'];
+            const sak = ['សំរឹទ្ធិស័ក', 'ឯកស័ក', 'ទោស័ក', 'ត្រីស័ក', 'ចត្វាស័ក', 'បញ្ចស័ក', 'ឆស័ក', 'សប្តស័ក', 'អដ្ឋស័ក', 'នព្វស័ក'];
+
+            let beYear = y + 544;
+            let csYear = y - 638;
+            if(csYear < 0) csYear = 0; 
+            let animalIndex = (csYear + 10) % 12;
+
+            let sName = (schoolSettings.school || '').replace('សាលាបឋមសិក្សា', '').trim();
+            if (!sName) sName = "........";
+            
+            let lunarMonthIndex = (d.getMonth() + 1);
+            if (lunarMonthIndex > 11) lunarMonthIndex = 0;
+            
+            customLunarDate = `ថ្ងៃ${khDays[d.getDay()]} ......... ខែ${lunarMonths[lunarMonthIndex] || '........'} ឆ្នាំ${animal[animalIndex]} ${sak[csYear%10]} ព.ស. ${num(beYear)}`;
+            customSolarDate = `ធ្វើនៅ បឋម${sName}, ថ្ងៃទី${num(d.getDate())} ខែ${khMonths[d.getMonth()]} ឆ្នាំ${num(d.getFullYear())}`;
+            
+            document.getElementById('inputLunar').value = customLunarDate;
+            document.getElementById('inputSolar').value = customSolarDate;
+        });
+
+        document.getElementById('btnSaveDate').onclick = () => {
+            customLunarDate = document.getElementById('inputLunar').value;
+            customSolarDate = document.getElementById('inputSolar').value;
+            document.getElementById('dateModal').style.display = 'none';
+            renderCurrentPage();
+        };
+
+        document.getElementById('chkUseKhmerName').onchange = (e) => { useKhmerForLatin = e.target.checked; renderCurrentPage(); };
+        document.getElementById('chkUseExcelPob').onchange = (e) => { useExcelPob = e.target.checked; renderCurrentPage(); };
+        document.getElementById('chkUseExcelAddress').onchange = (e) => { useExcelAddress = e.target.checked; renderCurrentPage(); };
+        document.getElementById('chkAllowDirectEdit').onchange = (e) => { 
+            allowDirectEdit = e.target.checked; 
+            renderCurrentPage(); 
+            if(document.getElementById('promotionListModal').style.display === 'block'){
+                document.getElementById('btnPromotionList').click(); 
+            }
+        };
+
+        pagesContainer.addEventListener('input', (e) => {
+            if (e.target.hasAttribute('contenteditable')) {
+                const id = parseInt(e.target.getAttribute('data-id'));
+                const field = e.target.getAttribute('data-field');
+                const student = studentsData.find(s => s.id === id);
+                if (student) student[field] = e.target.innerText.trim();
+            }
+        });
+
+        excelInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = new Uint8Array(event.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: "" });
+                
+                if(rows.length > 0) {
+                    if (rows[2] && rows[2][0]) {
+                        schoolSettings.province = String(rows[2][0]).trim();
+                    }
+                    if (rows[3] && rows[3][0]) {
+                        schoolSettings.district = String(rows[3][0]).trim();
+                    }
+                    if (rows[4] && rows[4][0]) {
+                        let txt = String(rows[4][0]).trim();
+                        schoolSettings.school = txt.includes("សាលាបឋមសិក្សា") ? txt.split("សាលាបឋមសិក្សា")[1].trim() : txt;
+                    }
+
+                    let parsedData = [];
+                    for (let i = 9; i < rows.length; i++) {
+                        let row = rows[i];
+                        let nameKh = String(row[1] || "").trim();
+                        if (!nameKh) continue;
+                        
+                        let rawPob = String(row[4] || "").trim();
+                        let cleanPob = rawPob; 
+
+                        let rawAddress = String(row[9] || "").trim();
+                        let cleanAddress = rawAddress; 
+
+                        let avgVal = String(row[15] || row[16] || "").trim();
+                        let numAvg = parseFloat(avgVal.replace(',', '.')) || 0;
+                        let computedGrade = calculateGrade(numAvg);
+
+                        parsedData.push({
+                            id: i,
+                            nameKh: nameKh.replace(/\.+$/, ''),
+                            nameEn: "",
+                            gender: String(row[2] || "").trim(),
+                            dob: String(row[3] || "").trim(),
+                            ethnicity: "ខ្មែរ", nationality: "ខ្មែរ",
+                            pob_village: cleanPob,
+                            father: String(row[5] || "").trim(),
+                            fatherJob: String(row[6] || "").trim(),
+                            mother: String(row[7] || "").trim(),
+                            motherJob: String(row[8] || "").trim(),
+                            cur_address: cleanAddress,
+                            average: avgVal, 
+                            grade: computedGrade
+                        });
+                    }
+
+                    if (parsedData.length > 0) {
+                        studentsData = parsedData;
+                        emptyState.style.display = 'none';
+                        paginationControls.classList.remove('hidden');
+                        document.getElementById('btnPrint').disabled = false;
+                        document.getElementById('btnWord').disabled = false;
+                        
+                        if (document.getElementById('inputSolar').value.includes("បឋម........")) {
+                            let sName = (schoolSettings.school || '').replace('សាលាបឋមសិក្សា', '').trim();
+                            customSolarDate = `ធ្វើនៅ បឋម${sName}, ថ្ងៃទី០១ ខែមករា ឆ្នាំ២០២៥`;
+                            document.getElementById('inputSolar').value = customSolarDate;
+                        }
+
+                        currentPage = 0;
+                        renderCurrentPage();
+                    } else { alert("គ្មានទិន្នន័យពីជួរទី១០ចុះក្រោមទេ។", "error"); }
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            e.target.value = '';
+        });
+
+        function calculateGrade(score) {
+            if (gradeLanguage === 'kh') {
+                if (score >= 9) return 'ល្អប្រសើរ';
+                if (score >= 8) return 'ល្អណាស់';
+                if (score >= 7) return 'ល្អ';
+                if (score >= 6) return 'ល្អបង្គួរ';
+                if (score >= 5) return 'មធ្យម';
+                return 'ខ្សោយ';
+            } else {
+                if (score >= 9) return 'A';
+                if (score >= 8) return 'B';
+                if (score >= 7) return 'C';
+                if (score >= 6) return 'D';
+                if (score >= 5) return 'E';
+                return 'F';
+            }
+        }
+
+        window.setGradeLanguage = function(lang) {
+            gradeLanguage = lang;
+            const btnKh = document.getElementById('btnGradeKh');
+            const btnEn = document.getElementById('btnGradeEn');
+            if(lang === 'kh') {
+                btnKh.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm";
+                btnEn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                btnEn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm";
+                btnKh.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
+            }
+            studentsData.forEach(s => {
+                let numAvg = parseFloat(String(s.average || '0').replace(',', '.')) || 0;
+                if(s.average) {
+                    s.grade = calculateGrade(numAvg);
+                }
+            });
+            if(document.getElementById('studentListModal').style.display === 'block') {
+                renderStudentListTable();
+            }
+            renderCurrentPage();
+        };
+
+        function createStudentHTML(student) {
+            let pData = studentPhotos.get(student.id) || { photo4x6: null };
+            let img = pData.photo4x6 ? `<img src="${pData.photo4x6}" alt="4x6">` : '<span class="text-xs font-semibold">រូបថត<br>4 x 6</span>';
+            let latName = useKhmerForLatin ? student.nameKh : (student.nameEn || '');
+            let pob = useExcelPob ? student.pob_village : (student.customPob || '');
+            let addr = useExcelAddress ? student.cur_address : (student.customAddress || '');
+            let editable = allowDirectEdit ? 'contenteditable="true"' : '';
+
+            return `
+            <div class="half-page">
+                <div class="top-container">
+                    <div class="school-info-block">
+                        <div class="header-section">
+                            <div class="nation-title font-muol">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="motto font-muol">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-end mb-[2px]">
+                                <span class="" ${editable} data-field="temp_district">${schoolSettings.district}</span>
+                            </div>
+                            <div class="flex items-end mb-[2px]">
+                                <span class="whitespace-nowrap">កម្រង</span>
+                                <span class="info-value-inline ml-2" style="width: 50px; text-align: center;" ${editable} data-field="temp_cluster">${schoolSettings.cluster}</span>
+                            </div>
+                            <div class="flex items-end mb-[2px]">
+                                <span class="whitespace-nowrap">សាលាបឋមសិក្សា</span>
+                                <span class="info-value-inline ml-2 font-muol" style="width: 80px; text-align: center;" ${editable} data-field="temp_school">${schoolSettings.school}</span>
+                            </div>
+                            <div class="flex items-end">
+                                <span class="whitespace-nowrap">លេខ</span>
+                                <span class="info-value-inline ml-2" style="width: 40px;"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="photo-box" onclick="triggerPhotoUpload(${student.id}, this)">${img}</div>
+                </div>
+
+                <div class="main-title font-muol text-lg">សាលាកបត្រឯកត្តជន</div>
+
+                <div class="form-content space-y-[2px]">
+                    <div class="info-row">
+                        <span class="info-label">គោត្តនាម នាម</span><span class="info-value font-bold text-left" ${editable} data-field="nameKh" data-id="${student.id}">${student.nameKh}</span>
+                        <span class="info-label ml-2">អក្សរឡាតាំង</span><span class="info-value uppercase font-bold text-left" contenteditable="${!useKhmerForLatin || allowDirectEdit}" data-field="nameEn" data-id="${student.id}">${latName}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">ភេទ</span><span class="info-value" style="flex:0.5" ${editable} data-field="gender" data-id="${student.id}">${student.gender}</span>
+                        <span class="info-label ml-2">ជនជាតិ</span><span class="info-value" style="flex:0.5" ${editable} data-field="ethnicity" data-id="${student.id}">${student.ethnicity}</span>
+                        <span class="info-label ml-2">សញ្ជាតិ</span><span class="info-value" style="flex:1" ${editable} data-field="nationality" data-id="${student.id}">${student.nationality}</span>
+                    </div>
+                    <div class="info-row"><span class="info-label">កើតថ្ងៃទី</span><span class="info-value text-left" ${editable} data-field="dob" data-id="${student.id}">${student.dob}</span></div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">ទីកន្លែងកំណើត</span>
+                        <span class="info-value text-left" contenteditable="${!useExcelPob || allowDirectEdit}" data-field="customPob" data-id="${student.id}">${pob}</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">ជាសិស្សរៀនថ្នាក់ទី</span><span class="info-value" style="flex:0.2">៦</span>
+                        <span class="info-label ml-2">នៃសាលាបឋមសិក្សា</span><span class="info-value text-left font-muol" ${editable}>${schoolSettings.school}</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">ឈ្មោះឪពុក</span><span class="info-value text-left" ${editable} data-field="father" data-id="${student.id}">${student.father}</span>
+                        <span class="info-label ml-2">មុខរបរ</span><span class="info-value text-left" ${editable} data-field="fatherJob" data-id="${student.id}">${student.fatherJob}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">ឈ្មោះម្ដាយ</span><span class="info-value text-left" ${editable} data-field="mother" data-id="${student.id}">${student.mother}</span>
+                        <span class="info-label ml-2">មុខរបរ</span><span class="info-value text-left" ${editable} data-field="motherJob" data-id="${student.id}">${student.motherJob}</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">អាស័យដ្ឋានបច្ចុប្បន្ន</span>
+                        <span class="info-value text-left" contenteditable="${!useExcelAddress || allowDirectEdit}" data-field="customAddress" data-id="${student.id}">${addr}</span>
+                    </div>
+
+                    <div class="mt-1">
+                        បានរៀននៅថ្នាក់ទី ៦ នៅឆ្នាំសិក្សា <span ${editable}>${schoolSettings.year}</span> ហើយត្រូវបានឡើងថ្នាក់ទី ៧ <br>
+                        <div class="flex items-end mt-[4px]">
+                            <span class="whitespace-nowrap">មធ្យមភាគ</span><span class="info-value-inline mx-1 font-bold text-indigo-700" style="width: 80px;" ${editable} data-field="average" data-id="${student.id}">${student.average || ''}</span>
+                            <span class="whitespace-nowrap ml-2">និទ្ទេស</span><span class="info-value-inline mx-1 font-bold text-indigo-700" style="width: 80px;" ${editable} data-field="grade" data-id="${student.id}">${student.grade || ''}</span>។
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <div style="width: 70%; text-align: center;">
+                        <div class="leading-relaxed whitespace-nowrap">
+                            <p ${editable}>${customLunarDate}</p>
+                            <p ${editable}>${customSolarDate}</p>
+                        </div>
+                        <div class="mt-1"><p class="font-muol font-bold text-[13px]">នាយកសាលា</p></div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderCurrentPage() {
+            if (studentsData.length === 0) return;
+            pagesContainer.innerHTML = '';
+            const student = studentsData[currentPage];
+            const pageEl = document.createElement('div');
+            pageEl.className = 'a4-landscape print-all-pages'; 
+            pageEl.innerHTML = createStudentHTML(student) + '<div class="page-divider"></div>' + createStudentHTML(student);
+            pagesContainer.appendChild(pageEl);
+
+            pageIndicator.textContent = `ទំព័រ ${currentPage + 1} / ${studentsData.length}`;
+            document.getElementById('btnPrev').disabled = currentPage === 0;
+            document.getElementById('btnNext').disabled = currentPage >= studentsData.length - 1;
+        }
+
+        document.getElementById('btnPrev').onclick = () => { if(currentPage > 0) { currentPage--; renderCurrentPage(); }};
+        document.getElementById('btnNext').onclick = () => { if(currentPage < studentsData.length - 1) { currentPage++; renderCurrentPage(); }};
+
+        function triggerPhotoUpload(id, el) { currentTargetPhotoBox = { id }; document.getElementById('photoInputMain').click(); }
+
+        // Main photo upload handler with compression
+        document.getElementById('photoInputMain').onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                compressImage(event.target.result, (compressedBase64) => {
+                    if(!studentPhotos.has(currentTargetPhotoBox.id)) studentPhotos.set(currentTargetPhotoBox.id, { photo4x6: null });
+                    studentPhotos.get(currentTargetPhotoBox.id).photo4x6 = compressedBase64;
+                    renderCurrentPage();
+                    if(document.getElementById('studentListModal').style.display === 'block') renderStudentListTable();
+                });
+            };
+            reader.readAsDataURL(file);
+            e.target.value = ''; 
+        };
+
+        document.getElementById('btnStudentList').onclick = () => {
+            if(studentsData.length === 0) return alert("សូម Import ឯកសារ ឬ ទាញទិន្នន័យពី Cloud ជាមុនសិន!");
+            renderStudentListTable();
+            document.getElementById('studentListModal').style.display = 'block';
+        };
+
+        window.closeStudentList = () => {
+            document.getElementById('studentListModal').style.display = 'none';
+            renderCurrentPage(); 
+        };
+        
+        document.getElementById('chkManualScore').onchange = (e) => {
+            allowManualScore = e.target.checked;
+            renderStudentListTable();
+        };
+
+        window.updateStudentScore = function(id, field, value) {
+            let s = studentsData.find(x => x.id === id);
+            if(s) {
+                s[field] = value;
+                if(field === 'average') {
+                    let numAvg = parseFloat(value.replace(',', '.')) || 0;
+                    s.grade = calculateGrade(numAvg);
+                    renderStudentListTable();
+                }
+            }
+        };
+
+        function renderStudentListTable() {
+            const tbody = document.getElementById('studentListTableBody');
+            tbody.innerHTML = '';
+            
+            studentsData.forEach((s, index) => {
+                let pData = studentPhotos.get(s.id) || {};
+                let imgSrc = pData.photo4x6 || '';
+                let imgHtml = imgSrc 
+                    ? `<img src="${imgSrc}" class="w-10 h-12 object-cover border border-slate-300 rounded shadow-sm">` 
+                    : `<div class="w-10 h-12 bg-slate-100 border border-slate-300 flex items-center justify-center text-[10px] text-slate-400 rounded shadow-sm">គ្មានរូប</div>`;
+
+                let avgContent = allowManualScore 
+                    ? `<input type="text" class="w-full text-center border border-slate-300 rounded-lg px-2 py-1 score-input text-indigo-700 font-bold bg-indigo-50/50" value="${s.average || ''}" onchange="updateStudentScore(${s.id}, 'average', this.value)">`
+                    : `<span class="text-indigo-700 font-bold">${s.average || '-'}</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-2.5 px-3 border-b text-center font-medium">${index + 1}</td>
+                        <td class="py-2.5 px-3 border-b text-left font-bold text-slate-700">${s.nameKh}</td>
+                        <td class="py-2.5 px-3 border-b text-center text-slate-600">${s.gender}</td>
+                        <td class="py-2.5 px-3 border-b text-center">${avgContent}</td>
+                        <td class="py-2.5 px-3 border-b text-center text-indigo-700 font-bold">${s.grade || '-'}</td>
+                        <td class="py-2.5 px-3 border-b">
+                            <div class="flex justify-center gap-2 items-center">
+                                ${imgHtml}
+                                <div class="flex flex-col gap-1.5 min-w-[75px]">
+                                    <label class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-2 py-1 rounded-lg text-xs cursor-pointer border border-blue-200 shadow-sm font-semibold transition-colors active:scale-95 text-center" title="បើกกាមេរ៉ាថតផ្ទាល់">
+                                        📸 ថតរូប
+                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleListPhotoUpload(event, ${s.id})">
+                                    </label>
+                                    <label class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg text-xs cursor-pointer border border-slate-300 shadow-sm font-semibold transition-colors active:scale-95 text-center" title="រើសរូបភាពដែលមានស្រាប់ពីទូរស័ព្ទ">
+                                        🖼️ ជ្រើសរូប
+                                        <input type="file" accept="image/*" class="hidden" onchange="handleListPhotoUpload(event, ${s.id})">
+                                    </label>
+                                    ${imgSrc ? `
+                                    <button onclick="removeListPhoto(${s.id})" class="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-1 rounded-lg text-xs border border-red-200 shadow-sm font-semibold transition-colors active:scale-95 text-center">
+                                        🗑️ លុប
+                                    </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.removeListPhoto = function(id) {
+            if (studentPhotos.has(id)) {
+                studentPhotos.get(id).photo4x6 = null; // សម្អាតរូបថតចេញពីអង្គចងចាំ
+                renderStudentListTable(); // Update ផ្ទាំងបញ្ជីសិស្ស
+                renderCurrentPage(); // Update ផ្ទាំងសាលាកបត្រឯកត្តជនខាងក្រៅ
+            }
+        };
+
+        window.handleListPhotoUpload = function(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                compressImage(e.target.result, (compressedBase64) => {
+                    if(!studentPhotos.has(id)) studentPhotos.set(id, { photo4x6: null });
+                    studentPhotos.get(id).photo4x6 = compressedBase64;
+                    renderStudentListTable(); 
+                });
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        // Score Excel template and import
+        document.getElementById('btnDownloadScoreTemplate').onclick = () => {
+            let wsData = [['ល.រ', 'ឈ្មោះសិស្ស', 'ភេទ', 'មធ្យមភាគ']];
+            studentsData.forEach((s, index) => { wsData.push([index + 1, s.nameKh, s.gender, s.average || '']); });
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            ws['!cols'] = [{wch: 5}, {wch: 25}, {wch: 10}, {wch: 15}];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "ពិន្ទុ");
+            XLSX.writeFile(wb, "គំរូពិន្ទុ_ថ្នាក់ទី៦.xlsx");
+        };
+
+        document.getElementById('scoreExcelInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = new Uint8Array(event.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                // ប្រើប្រាស់ header: 1 ដើម្បីទាញទិន្នន័យជាទម្រង់ Array ងាយស្រួលចាប់យកទីតាំង
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: "" });
+                let updatedCount = 0;
+                
+                // រំលងជួរទី១ (Header) ហើយចាប់ផ្តើមទាញទិន្នន័យពីជួរទី២ចុះក្រោម
+                for (let i = 1; i < rows.length; i++) {
+                    let row = rows[i];
+                    let rowName = String(row[1] || '').trim(); // Index 1 គឺជួរឈរ B (ឈ្មោះសិស្ស)
+                    let avgStr = String(row[3] || '').trim();  // Index 3 គឺជួរឈរ D (មធ្យមភាគ)
+                    
+                    if(!rowName) continue;
+                    
+                    let student = studentsData.find(s => s.nameKh === rowName);
+                    if(student && avgStr !== "") {
+                        student.average = avgStr;
+                        // គណនានិទ្ទេស (Grade) ដោយស្វ័យប្រវត្តិដោយផ្អែកលើមធ្យមភាគដែល Import ចូល
+                        let numAvg = parseFloat(avgStr.replace(',', '.')) || 0;
+                        student.grade = calculateGrade(numAvg); 
+                        updatedCount++;
+                    }
+                }
+                
+                if(updatedCount > 0) {
+                    alert(`បានបញ្ចូលពិន្ទុសិស្សចំនួន ${updatedCount} នាក់ និងគណនានិទ្ទេសស្វ័យប្រវត្តិដោយជោគជ័យ!`, "success");
+                    renderStudentListTable(); // Update ផ្ទាំងបញ្ជីពិន្ទុ
+                    renderCurrentPage();      // Update ផ្ទាំងសាលាកបត្រឯកត្តជនខាងក្រៅ
+                } else { 
+                    alert("មិនមានទិន្នន័យត្រូវគ្នាទេ។ សូមពិនិត្យមើលឈ្មោះសិស្សក្នុងឯកសារគំរូ Excel។", "error"); 
+                }
+            };
+            // ប្រើ readAsArrayBuffer ទើបអាចអាន File Excel បានត្រឹមត្រូវ
+            reader.readAsArrayBuffer(file);
+            e.target.value = ''; 
+        });
+
+        document.getElementById('chkManualAttId').onchange = () => {
+            if(document.getElementById('promotionListModal').style.display === 'block') {
+                document.getElementById('btnPromotionList').click();
+            }
+        };
+
+        document.getElementById('btnPromotionList').onclick = () => {
+            if (studentsData.length === 0) return alert("គ្មានទិន្នន័យសិស្សទេ។", "error");
+            let editable = allowDirectEdit ? 'contenteditable="true" style="padding: 2px; border-radius: 4px;" class="hover:bg-indigo-50"' : '';
+            let isAttIdEditable = document.getElementById('chkManualAttId').checked;
+
+            document.getElementById('promoProv').innerHTML = `<span ${editable}>${schoolSettings.province || '................'}</span>`;
+            document.getElementById('promoDistrict').innerHTML = `<span ${editable}>${schoolSettings.district || '................'}</span>`;
+            document.getElementById('promoSchool').innerHTML = `<span class="font-normal" ${editable}>${schoolSettings.school || '................'}</span>`;
+            document.getElementById('promoSecondaryLabel').innerHTML = `<span ${editable}>${schoolSettings.secondary || '................'}</span>`;
+            document.getElementById('promoYear').innerHTML = `<span ${editable}>${schoolSettings.year || '២០២៤-២០២៥'}</span>`;
+            
+            document.getElementById('promoFooterLunar').innerHTML = `<span ${editable}>${customLunarDate}</span>`;
+            document.getElementById('promoFooterSolar').innerHTML = `<span ${editable}>${customSolarDate}</span>`;
+            
+            let sortedStudents = [...studentsData].map((s, idx) => {
+                let avgNum = parseFloat(String(s.average || '0').replace(',', '.')) || 0;
+                return { ...s, originalIndex: idx + 1, numericAvg: avgNum };
+            });
+
+            sortedStudents.sort((a, b) => b.numericAvg - a.numericAvg);
+
+            const promoBody = document.getElementById('promotionTableBody');
+            promoBody.innerHTML = '';
+            
+            let femaleCount = 0;
+
+            sortedStudents.forEach((s, rankIdx) => {
+                if (s.gender && s.gender.trim() === 'ស្រី') {
+                    femaleCount++;
+                }
+
+                let pob = useExcelPob ? s.pob_village : (s.customPob || '');
+                let rank = s.average ? (rankIdx + 1) : '-';
+                let schoolName = "សាលាបឋមសិក្សា " + (schoolSettings.school || '');
+                let attId = s.attId !== undefined ? s.attId : s.originalIndex;
+                let attIdAttr = isAttIdEditable ? `contenteditable="true" oninput="updateStudentData(${s.id}, 'attId', this.innerText)" class="bg-indigo-100 outline-none border border-indigo-400 rounded px-1 min-w-[30px] inline-block text-center"` : editable;
+
+                promoBody.innerHTML += `
+                    <tr>
+                        <td class="border border-slate-600 px-1 py-1 text-center" ${editable}>${rankIdx + 1}</td>
+                        <td class="border border-slate-600 px-1 py-1 text-center" ${attIdAttr}>${attId}</td>
+                        <td class="border border-slate-600 px-2 py-1 font-bold" ${editable}>${s.nameKh}</td>
+                        <td class="border border-slate-600 px-1 py-1 text-center" ${editable}>${s.gender}</td>
+                        <td class="border border-slate-600 px-1 py-1 text-center" ${editable}>${s.dob}</td>
+                        <td class="border border-slate-600 px-2 py-1" ${editable}>${pob}</td>
+                        <td class="border border-slate-600 px-1 py-1 text-center font-bold text-indigo-700" ${editable}>${s.average || '-'}</td>
+                        <td class="border border-slate-600 px-1 py-1 text-center font-bold text-violet-700" ${editable}>${rank}</td>
+                        <td class="border border-slate-600 px-2 py-1 text-center font-siemreap font-normal" ${editable}>${schoolName}</td>
+                        <td class="border border-slate-600 px-2 py-1 text-center" ${editable}></td>
+                    </tr>
+                `;
+            });
+            
+            const toKhmerNum = n => String(n).split('').map(x => '០១២៣៤៥៦៧៨៩'[x] || x).join('');
+            document.getElementById('promoSummaryCount').innerHTML = `បានបញ្ចប់បញ្ជីត្រឹមចំនួនសិស្ស <span ${editable}>${toKhmerNum(sortedStudents.length)}</span> នាក់ ស្រី <span ${editable}>${toKhmerNum(femaleCount)}</span> នាក់`;
+
+            document.getElementById('promotionListModal').style.display = 'block';
+        };
+
+        document.getElementById('btnExcelPromotion').onclick = () => {
+            if (studentsData.length === 0) return alert("គ្មានទិន្នន័យសម្រាប់ទាញយកទេ!", "error");
+
+            const prov = document.getElementById('promoProv').innerText;
+            const dist = document.getElementById('promoDistrict').innerText;
+            const school = document.getElementById('promoSchool').innerText;
+            const secLabel = document.getElementById('promoSecondaryLabel').innerText;
+            const yearLabel = document.getElementById('promoYear').innerText;
+            const lunarDate = document.getElementById('promoFooterLunar').innerText;
+            const solarDate = document.getElementById('promoFooterSolar').innerText;
+            const summaryText = document.getElementById('promoSummaryCount').innerText;
+
+            let wsData = [
+                ["", "", "", "", "", "ព្រះរាជាណាចក្រកម្ពុជា", "", "", "", ""],
+                ["", "", "", "", "", "ជាតិ សាសនា ព្រះមហាក្សត្រ", "", "", "", ""],
+                [],
+                [prov],
+                [dist],
+                ["សាលាបឋមសិក្សា " + school],
+                [],
+                ["", "", "", "បញ្ជីរាយនាមសិស្សថ្នាក់ទី៦ ឡើងថ្នាក់ទី៧"],
+                ["", "", "", "អនុវិទ្យាល័យ " + secLabel + " ឆ្នាំសិក្សា " + yearLabel],
+                [],
+                ['ល.រ', 'អត្តលេខ', 'គោត្តនាម នាម', 'ភេទ', 'ថ្ងៃ ខែ ឆ្នាំ កំណើត', 'ទីកន្លែងកំណើត', 'លទ្ធផលសិក្សាប្រចាំឆ្នាំ', '', 'អគតដ្ឋាន', 'ផ្សេងៗ'],
+                ['', '', '', '', '', '', 'មធ្យមភាគ', 'ចំណាត់ថ្នាក់', '', '']
+            ];
+
+            let sortedStudents = [...studentsData].map((s, idx) => {
+                let avgNum = parseFloat(String(s.average || '0').replace(',', '.')) || 0;
+                return { ...s, originalIndex: idx + 1, numericAvg: avgNum };
+            });
+            sortedStudents.sort((a, b) => b.numericAvg - a.numericAvg);
+
+            sortedStudents.forEach((s, rankIdx) => {
+                let pob = useExcelPob ? s.pob_village : (s.customPob || '');
+                let rank = s.average ? (rankIdx + 1) : '-';
+                let schoolName = "សាលាបឋមសិក្សា " + (schoolSettings.school || '');
+                let attId = s.attId !== undefined ? s.attId : s.originalIndex;
+                wsData.push([ rankIdx + 1, attId, s.nameKh, s.gender, s.dob, pob, s.average || '-', rank, schoolName, '' ]);
+            });
+
+            let endRow = wsData.length;
+            wsData.push([]);
+            wsData.push([summaryText]);
+            wsData.push([]);
+            wsData.push(["", "", "", "", "", "", lunarDate, ""]);
+            wsData.push(["", "", "", "", "", "", solarDate, ""]);
+            wsData.push(["បានឃើញ និងឯកភាព", "", "", "បានឃើញ និងឯកភាព", "", "", "គ្រូប្រចាំថ្នាក់", ""]);
+            wsData.push(["ប្រធានកម្រង", "", "", "នាយកសាលា", "", "", "", ""]);
+            wsData.push([]); wsData.push([]); wsData.push([]);
+            wsData.push(["", "", "", "បានឃើញ និងឯកភាព", "", "", "", ""]);
+            wsData.push(["", "", "", "ប្រធានការិយាល័យ", "", "", "", ""]);
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "បញ្ជីឡើងថ្នាក់");
+            XLSX.writeFile(wb, "បញ្ជីរាយនាមសិស្សថ្នាក់ទី៦ឡើងថ្នាក់ទី៧.xlsx");
+        };
+
+        document.getElementById('btnPrintPromotion').onclick = () => {
+            const printContent = document.getElementById('promotionPrintArea').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>បោះពុម្ពបញ្ជីឡើងថ្នាក់</title>
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Khmer+OS+Muol+Light&family=Khmer+OS+Siemreap&display=swap');
+                        body { 
+                            font-family: 'Khmer OS Siemreap', sans-serif; 
+                            background: white; 
+                            -webkit-print-color-adjust: exact; 
+                            padding: 20px; 
+                        }
+                        .font-muol { font-family: 'Khmer OS Muol Light', serif; }
+                        
+                        table.min-w-full { border-collapse: collapse; width: 100%; margin-top: 15px; }
+                        table.min-w-full th, table.min-w-full td { 
+                            border: 1px solid #475569 !important; 
+                            padding: 6px; 
+                            font-size: 11px; 
+                            color: #1e293b; 
+                        }
+                        table.min-w-full th { background-color: #f1f5f9; text-align: center; }
+                        
+                        table.signature-table, 
+                        table.signature-table th, 
+                        table.signature-table td, 
+                        table.signature-table tr { 
+                            border: none !important; 
+                            background: transparent !important;
+                        }
+                        
+                        .text-center { text-align: center; }
+                        .text-left { text-align: left; }
+                        .font-bold { font-weight: bold; }
+                        
+                        @media print {
+                            @page { size: A4 landscape; margin: 1cm; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${printContent}
+                    <script>
+                        setTimeout(() => {
+                            window.print();
+                            window.close();
+                        }, 500);
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        };
+
+        document.getElementById('btnPrint').onclick = () => {
+            pagesContainer.innerHTML = ''; 
+            studentsData.forEach(student => {
+                const pageEl = document.createElement('div');
+                pageEl.className = 'a4-landscape print-all-pages';
+                pageEl.innerHTML = createStudentHTML(student) + '<div class="page-divider"></div>' + createStudentHTML(student);
+                pagesContainer.appendChild(pageEl);
+            });
+            setTimeout(() => { window.print(); renderCurrentPage(); }, 800); 
+        };
+
+        document.getElementById('btnWord').onclick = () => {
+            const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Export Word</title>
+            <style>
+                @page { size: 29.7cm 21cm; mso-page-orientation: landscape; margin: 0.5in; }
+                body { font-family: 'Khmer OS Siemreap', sans-serif; font-size: 11pt; color: #000; }
+                .font-muol { font-family: 'Khmer OS Muol Light', serif; }
+                table.w-grid { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+                table.w-grid td { vertical-align: bottom; }
+                .d-line { border-bottom: 1pt dashed #000; }
+                .val-txt { font-weight: bold; color: #111827; }
+            </style></head><body>`;
+
+            let content = "";
+            const getWordImg = (id) => {
+                let pData = studentPhotos.get(id) || {};
+                if(pData.photo4x6) return `<img src="${pData.photo4x6}" width="113" height="151" style="object-fit: cover;">`;
+                return `<div style="width: 3cm; height: 4cm; display: table-cell; vertical-align: middle; text-align: center; font-size: 9pt; color: #4b5563;">រូបថត<br>4 x 6</div>`;
+            };
+
+            studentsData.forEach(student => {
+                let latName = useKhmerForLatin ? student.nameKh : (student.nameEn || '');
+                let pob = useExcelPob ? student.pob_village : (student.customPob || '');
+                let addr = useExcelAddress ? student.cur_address : (student.customAddress || '');
+                
+                let cardHtml = `
+                <div style="width: 100%;">
+                    <div style="text-align: center; margin-bottom: 5px;">
+                        <span class="font-muol" style="font-size: 13pt;">ព្រះរាជាណាចក្រកម្ពុជា</span><br>
+                        <span class="font-muol" style="font-size: 12pt;">ជាតិ សាសនា ព្រះមហាក្សត្រ</span>
+                    </div>
+                    
+                    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 10px; margin-bottom: 10px;">
+                        <tr>
+                            <td valign="top" width="75%">
+                                <table class="w-grid"><tr><td width="100%">${schoolSettings.district}</td></tr></table>
+                                <table class="w-grid"><tr><td nowrap>កម្រង</td><td class="d-line" width="40%"></td><td width="60%"></td></tr></table>
+                                <table class="w-grid"><tr><td nowrap>សាលាបឋមសិក្សា</td><td class="d-line font-muol" width="60%">&nbsp;${schoolSettings.school}</td><td width="40%"></td></tr></table>
+                                <table class="w-grid"><tr><td nowrap>លេខ</td><td class="d-line" width="30%"></td><td width="70%"></td></tr></table>
+                            </td>
+                            <td valign="top" align="right" width="25%">
+                                <table style="border: 1pt solid #374151; width: 3cm; height: 4cm;"><tr><td align="center" valign="middle" style="padding:0;">${getWordImg(student.id)}</td></tr></table>
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    <div align="center" class="font-muol" style="font-size: 14pt; margin: 10px 0;">សាលាកបត្រឯកត្តជន</div>
+                    
+                    <table class="w-grid"><tr><td nowrap>គោត្តនាម នាម</td><td width="45%" class="d-line val-txt">&nbsp;${student.nameKh}</td><td nowrap>&nbsp;&nbsp;អក្សរឡាតាំង</td><td width="55%" class="d-line val-txt" style="text-transform: uppercase;">&nbsp;${latName}</td></tr></table>
+                    <table class="w-grid"><tr><td nowrap>ភេទ</td><td width="20%" class="d-line">&nbsp;${student.gender}</td><td nowrap>&nbsp;&nbsp;ជនជាតិ</td><td width="30%" class="d-line">&nbsp;${student.ethnicity}</td><td nowrap>&nbsp;&nbsp;សញ្ជាតិ</td><td width="50%" class="d-line">&nbsp;${student.nationality}</td></tr></table>
+                    <table class="w-grid"><tr><td nowrap>កើតថ្ងៃទី</td><td width="100%" class="d-line">&nbsp;${student.dob}</td></tr></table>
+                    <table class="w-grid"><tr><td nowrap>ទីកន្លែងកំណើត</td><td width="100%" class="d-line">&nbsp;${pob}</td></tr></table>
+                    <table class="w-grid"><tr><td nowrap>ជាសិស្សរៀនថ្នាក់ទី</td><td width="15%" align="center" class="d-line">៦</td><td nowrap>&nbsp;&nbsp;នៃសាលាបឋមសិក្សា</td><td width="85%" class="d-line font-muol">&nbsp;${schoolSettings.school}</td></tr></table>
+                    <table class="w-grid"><tr><td nowrap>ឈ្មោះឪពុក</td><td width="45%" class="d-line">&nbsp;${student.father}</td><td nowrap>&nbsp;&nbsp;មុខរបរ</td><td width="55%" class="d-line">&nbsp;${student.fatherJob}</td></tr></table>
+                    <table class="w-grid"><tr><td nowrap>ឈ្មោះម្ដាយ</td><td width="45%" class="d-line">&nbsp;${student.mother}</td><td nowrap>&nbsp;&nbsp;មុខរបរ</td><td width="55%" class="d-line">&nbsp;${student.motherJob}</td></tr></table>
+                    <table class="w-grid"><tr><td nowrap>អាស័យដ្ឋានបច្ចុប្បន្ន</td><td width="100%" class="d-line">&nbsp;${addr}</td></tr></table>
+                    
+                    <div style="margin-top: 8px; line-height: 1.6;">
+                        បានរៀននៅថ្នាក់ទី ៦ នៅឆ្នាំសិក្សា ${schoolSettings.year} ហើយត្រូវបានឡើងថ្នាក់ទី ៧
+                        <table class="w-grid" style="margin-top: 4px;">
+                            <tr>
+                                <td nowrap>មធ្យមភាគ</td>
+                                <td width="20%" align="center" class="d-line" style="color: #4f46e5; font-weight: bold;">${student.average || ''}</td>
+                                <td nowrap>&nbsp;&nbsp;&nbsp;&nbsp;និទ្ទេស</td>
+                                <td width="20%" align="center" class="d-line" style="color: #4f46e5; font-weight: bold;">${student.grade || ''}</td>
+                                <td width="60%">។</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <table width="100%" style="margin-top: 15px;">
+                        <tr>
+                            <td width="40%"></td>
+                            <td width="60%" align="center" style="line-height: 1.5;">
+                                <div>${customLunarDate.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                                <div>${customSolarDate.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                                <div class="font-muol" style="margin-top: 8px;">នាយកសាលា</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>`;
+
+                content += `
+                <div style="width: 100%; display: block; clear: both;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                            <td width="48%" valign="top" style="padding-right: 15px;">${cardHtml}</td>
+                            <td width="4%" style="border-left: 1pt dashed #999;"></td>
+                            <td width="48%" valign="top" style="padding-left: 15px;">${cardHtml}</td>
+                        </tr>
+                    </table>
+                </div>
+                <br clear="all" style="page-break-before:always" />`;
+            });
+            
+            const sourceHTML = header + content + "</body></html>";
+            const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'សាលាកបត្រឯកត្តជន_ថ្នាក់ទី៦.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        document.getElementById('btnClearPhotos').onclick = () => {
+            if (studentsData.length === 0) {
+                alert('មិនមានទិន្នន័យសិស្សទេ!', 'info');
+                return;
+            }
+            document.getElementById('confirmDeleteModal').style.display = 'block';
+        };
+
+        document.getElementById('btnConfirmDeletePhotos').onclick = () => {
+            document.getElementById('confirmDeleteModal').style.display = 'none';
+            
+            // Clear all local photos from the Map
+            studentPhotos.clear();
+            
+            // Update UI
+            renderCurrentPage();
+            if (document.getElementById('studentListModal').style.display === 'block') {
+                renderStudentListTable();
+            }
+            
+            // Show alert and automatically save to Google Sheet to reflect deletion
+            alert('កំពុងលុបរូបថត និងធ្វើបច្ចុប្បន្នភាពទៅកាន់ Google Sheet...', 'info');
+            document.getElementById('btnSaveCloud').click();
+        };
+    </script>
+</body>
+</html>
